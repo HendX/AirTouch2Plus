@@ -32,23 +32,36 @@ extension Packet: ByteDecodable {
         idx = maxIdx
 
         let dataLength = header.body.length
-        maxIdx = min(idx + Int(dataLength), bytes.count)
+        maxIdx = idx + Int(dataLength)
+
+        guard maxIdx <= bytes.count else {
+            return nil
+        }
 
         guard maxIdx > idx else {
-            self.data = []
-            self.crc16 = 0
-            return
+            return nil
         }
 
         self.data = Array(bytes[idx ..< maxIdx])
         idx = maxIdx
 
+        guard idx + 2 <= bytes.count else {
+            return nil
+        }
+
         let crc16Bytes: [UInt8] = [
-            bytes[safe: idx] ?? 0x0,
-            bytes[safe: idx + 1] ?? 0x0
+            bytes[idx],
+            bytes[idx + 1]
         ]
         idx += 2
 
-        self.crc16 = crc16Bytes.int16
+        let crc16 = crc16Bytes.int16
+        let expectedCrc16 = (header.body.bytes + data).crc16Modbus
+
+        guard crc16 == expectedCrc16 else {
+            return nil
+        }
+
+        self.crc16 = crc16
     }
 }

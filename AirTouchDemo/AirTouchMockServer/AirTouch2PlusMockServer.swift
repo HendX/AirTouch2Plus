@@ -70,7 +70,24 @@ public class AirTouch2PlusMockServer {
             }
 
         case let m as GroupControlMessage:
-            message = GroupStatusMessage(groups: [])
+            for group in m.groups {
+                if var existing = systemState.groupStatuses[group.groupID] {
+                    if let power = group.power {
+                        switch power {
+                        case .on:
+                            existing = .init(groupID: existing.groupID, power: .on, openPercentage: existing.openPercentage, turboIsSupported: existing.turboIsSupported, spillIsActive: existing.spillIsActive)
+                        case .off:
+                            existing = .init(groupID: existing.groupID, power: .off, openPercentage: existing.openPercentage, turboIsSupported: existing.turboIsSupported, spillIsActive: existing.spillIsActive)
+                        case .turbo:
+                            existing = .init(groupID: existing.groupID, power: .turbo, openPercentage: existing.openPercentage, turboIsSupported: existing.turboIsSupported, spillIsActive: existing.spillIsActive)
+                        case .next:
+                            break
+                        }
+                    }
+                    systemState.groupStatuses[group.groupID] = existing
+                }
+            }
+            message = GroupStatusMessage(groups: systemState.sortedGroupStatuses)
 
         case let m as GroupNameRequestMessage:
             var groups: [GroupNameResponseMessage.Group] = []
@@ -91,7 +108,7 @@ public class AirTouch2PlusMockServer {
             message = GroupNameResponseMessage(groups: groups)
 
         case let m as GroupStatusMessage:
-            message = GroupStatusMessage(groups: [])
+            message = GroupStatusMessage(groups: systemState.sortedGroupStatuses)
 
         case let m as UnitAbilitiesRequestMessage:
             switch m {

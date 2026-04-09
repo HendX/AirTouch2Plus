@@ -108,8 +108,8 @@ extension UnitAbilitiesResponseMessage.Unit: ByteCodable {
             numGroups,
             modesByte,
             fanSpeedsByte,
-            UInt8(minSetPoint.value),
-            UInt8(maxSetPoint.value)
+            UInt8(clamping: Int(minSetPoint.value.rounded())),
+            UInt8(clamping: Int(maxSetPoint.value.rounded()))
         ]
     }
 
@@ -205,11 +205,7 @@ extension UnitAbilitiesResponseMessage: ByteCodable {
 
         var units: [Unit] = []
 
-        while idx < bytes.count {
-            defer {
-                idx += repeatingLength
-            }
-
+        while idx + repeatingLength <= bytes.count {
             let bytes = bytes[idx ..< idx + repeatingLength]
 
             let unit = Unit(bytes: Array(bytes))
@@ -217,6 +213,8 @@ extension UnitAbilitiesResponseMessage: ByteCodable {
             if let unit {
                 units.append(unit)
             }
+
+            idx += repeatingLength
         }
 
         self.units = units
