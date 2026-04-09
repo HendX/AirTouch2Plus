@@ -79,10 +79,11 @@ extension Packet.RepeatingData {
         if normalBytesLength > 0 {
             let maxIdx = idx + Int(normalBytesLength)
 
-            if maxIdx < bytes.count {
-                normalBytes = Array(bytes[idx ..< maxIdx])
+            guard maxIdx <= bytes.count else {
+                return nil
             }
 
+            normalBytes = Array(bytes[idx ..< maxIdx])
             idx = maxIdx
         }
 
@@ -91,12 +92,14 @@ extension Packet.RepeatingData {
         for _ in 0 ..< repeatsCount {
             let maxIdx = idx + Int(repeatsLength)
 
-            if maxIdx <= bytes.count {
-                let repeatBytes = Array(bytes[idx ..< maxIdx])
+            guard maxIdx <= bytes.count else {
+                break
+            }
 
-                if let rep = T(bytes: repeatBytes) {
-                    repeats.append(rep)
-                }
+            let repeatBytes = Array(bytes[idx ..< maxIdx])
+
+            if let rep = T(bytes: repeatBytes) {
+                repeats.append(rep)
             }
 
             idx = maxIdx

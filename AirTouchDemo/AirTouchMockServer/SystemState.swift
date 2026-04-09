@@ -11,8 +11,16 @@ class SystemState {
 
     var unitStatuses: [UnitID: UnitStatusMessage.Unit]
     var unitAbilities: [UnitID: UnitAbilitiesResponseMessage.Unit]
+    var groupStatuses: [GroupID: GroupStatusMessage.Group]
 
     public init() {
+        groupStatuses = [
+            0: .init(groupID: 0, power: .on, openPercentage: 80, turboIsSupported: true, spillIsActive: false),
+            1: .init(groupID: 1, power: .on, openPercentage: 60, turboIsSupported: true, spillIsActive: false),
+            2: .init(groupID: 2, power: .off, openPercentage: 0, turboIsSupported: false, spillIsActive: false),
+            3: .init(groupID: 3, power: .off, openPercentage: 0, turboIsSupported: false, spillIsActive: false),
+        ]
+
         unitStatuses = [
             0: .init(
                 unitID: 0,
@@ -45,6 +53,12 @@ class SystemState {
 
     func groupName(id: GroupID) -> String {
         String(format: "Group \(id)")
+    }
+
+    var sortedGroupStatuses: [GroupStatusMessage.Group] {
+        groupStatuses.map { $0.value }.sorted { a, b in
+            a.groupID < b.groupID
+        }
     }
 
     var sortedUnitStatuses: [UnitStatusMessage.Unit] {

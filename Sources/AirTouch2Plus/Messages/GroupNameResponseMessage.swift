@@ -83,11 +83,7 @@ extension GroupNameResponseMessage: ByteCodable {
 
         var groups: [Group] = []
 
-        while idx < bytes.count {
-            defer {
-                idx += repeatingLength
-            }
-
+        while idx + repeatingLength <= bytes.count {
             let bytes = bytes[idx ..< idx + repeatingLength]
 
             let group = Group(bytes: Array(bytes))
@@ -95,6 +91,8 @@ extension GroupNameResponseMessage: ByteCodable {
             if let group {
                 groups.append(group)
             }
+
+            idx += repeatingLength
         }
 
         self.groups = groups
